@@ -431,3 +431,17 @@ Built by **Tapasvi Dudhrejiya**.
 Email: `dudhrejiyatapasvi@gmail.com`
 
 LinkedIn: `https://www.linkedin.com/in/tapasvi-dudhrejiya/`
+
+## GTG Validator
+
+Audits Google tag gateway (GTG) on one or many websites at once. Open `app.html#gtg`, paste one site per line (optionally `example.com | /metrics` to test a known path) and press Validate sites.
+
+For each site it checks:
+
+- Both health URLs, `DOMAIN/PATH/healthy` and `DOMAIN/PATH/?validate_geo=healthy`, must read `ok`.
+- How GTM loads (`/PATH/?id=GTM-XXXX` against `googletagmanager.com/gtm.js`) and how each Google tag loads (`/PATH/` against `googletagmanager.com/gtag/js`).
+- Hardcoded gtag, legacy analytics and Custom HTML scripts that still fire to Google's own domain although GTG is set up in GTM, and Google IDs duplicated between the page and the container.
+- Several containers, one path shared by two tags, noscript use and custom subdomain loaders.
+- If the page shows no gateway path, common paths (/metrics, /gtm, /gtg, /analytics ...) are probed.
+
+Results can be filtered and exported to Excel, CSV or JSON. The check reads page HTML through the proxy, so scripts added after load are not visible; confirm those in Tag Assistant. Logic lives in `js/core/gtg.js` (tested by `test/gtg.js`), the screen in `js/gtgaudit.js`.
