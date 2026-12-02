@@ -215,6 +215,16 @@
     return info;
   }
 
+  // Host-level bot walls (free hosts, Sucuri, Cloudflare, Incapsula...) answer scripts with a tiny challenge page.
+  function challenge(text) {
+    const t = String(text || '');
+    if (t.length > 9000) return '';
+    if (/slowAES|aes\.js|toNumbers\(/i.test(t)) return 'The host serves a JavaScript cookie challenge (common on free hosting).';
+    if (/just a moment|checking your browser|cf-browser-verification|challenge-platform|_Incapsula_|sucuri|attention required|captcha|verify you are (a )?human/i.test(t)) return 'A bot-protection page was returned.';
+    if (/enable javascript/i.test(t) && !/googletagmanager|<script[^>]+src/i.test(t)) return 'The page needs JavaScript to load.';
+    return '';
+  }
+
   const F = (sev, code, title, detail, fix, evidence) => ({ sev, code, title, detail: detail || '', fix: fix || '', evidence: evidence || [] });
 
   // ---------- one site ----------
@@ -232,6 +242,12 @@
       const why = page.error || (page.status ? `HTTP ${page.status}. The site may block automated requests.` : 'Empty response.');
       add(F('fail', 'fetch', 'Page could not be read', why, 'Retry, or confirm the site is reachable and does not block automated requests.'));
       res.summary = why;
+      return finish(res);
+    }
+    const wall = challenge(page.text);
+    if (wall) {
+      add(F('fail', 'challenge', 'The site answered with a browser check instead of its page', `${wall} The validator cannot see the real HTML, so it cannot tell whether the gateway is set up. This is not a "Not set up" result.`, 'Check this site in your own browser instead: open DevTools > Network, filter by the gateway path (for example /metrics/?id=GTM-), or use Tag Assistant. If you control the site, allow the validator through the bot protection.'));
+      res.summary = 'Blocked by a browser check (JavaScript challenge). Could not read the real page.';
       return finish(res);
     }
     let finalUrl = page.finalUrl || entry.url;
