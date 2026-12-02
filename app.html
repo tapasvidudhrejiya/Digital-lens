@@ -17,9 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=20261008.1">
+  <link rel="stylesheet" href="assets/styles.css?v=20261202.1">
   <link rel="stylesheet" href="assets/site.css?v=20261008.1">
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -141,12 +140,15 @@
   <div id="report" class="report" aria-hidden="true"></div>
 
   <div class="dl-login-gate" id="loginGate" hidden>
-    <div class="dl-login-card">
+    <form class="dl-login-card" id="emailGateForm" novalidate>
       <img src="favicon.svg" alt="" width="48" height="48">
-      <h2>Sign in to Digital Lens</h2>
-      <p>Use your Google account to access all audit tools.</p>
-      <div id="googleSignInBtn"></div>
-    </div>
+      <h2>Welcome to Digital Lens</h2>
+      <p>Enter your email once to use all audit tools.</p>
+      <input type="email" id="gateEmail" class="dl-login-input" placeholder="you@company.com" autocomplete="email" required>
+      <div class="dl-login-error" id="gateError" hidden>Please enter a valid email address.</div>
+      <button type="submit" class="dl-login-btn">Continue</button>
+      <small class="dl-login-note">We store your email to contact you about Digital Lens. No password needed.</small>
+    </form>
   </div>
 
   <div class="dl-footer-wrap"><footer class="dl-footer">
@@ -178,8 +180,8 @@
   <script src="js/ecomhistory.js?v=20260928.7"></script>
   <script src="js/gdrive.js?v=20260928.7"></script>
   <script src="js/ecomaudit.js?v=20260928.7"></script>
-  <script src="js/auth.js?v=20261008.1"></script>
+  <script src="js/auth.js?v=20261202.1"></script>
   <script src="js/header.js?v=20261008.1"></script>
-  <script src="js/app.js?v=20261008.1"></script>
+  <script src="js/app.js?v=20261202.1"></script>
 </body>
 </html>
