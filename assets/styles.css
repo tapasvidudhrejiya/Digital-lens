@@ -955,7 +955,11 @@ body { color: var(--ink); -webkit-font-smoothing: antialiased; }
 .dl-login-card img { margin-bottom: 16px; filter: drop-shadow(0 4px 12px rgba(20, 103, 245, .2)); }
 .dl-login-card h2 { margin: 0 0 8px; font: 700 22px/1.2 'Space Grotesk', system-ui, sans-serif; color: #08152e; }
 .dl-login-card p { margin: 0 0 28px; font-size: 14px; color: #5b6a82; line-height: 1.5; }
-#googleSignInBtn { display: flex; justify-content: center; }
+.dl-login-input { width: 100%; box-sizing: border-box; padding: 12px 14px; font: 500 15px/1.2 system-ui, sans-serif; color: #08152e; background: #fff; border: 1px solid #cbd8eb; border-radius: 10px; }
+.dl-login-input:focus { outline: 2px solid #1467f5; outline-offset: 1px; }
+.dl-login-error { margin-top: 8px; font-size: 13px; color: #c62828; }
+.dl-login-btn { width: 100%; margin-top: 14px; padding: 12px; font: 600 15px/1 system-ui, sans-serif; color: #fff; background: #1467f5; border: 0; border-radius: 10px; cursor: pointer; }
+.dl-login-note { display: block; margin-top: 14px; font-size: 12px; color: #5b6a82; line-height: 1.4; }
 
 /* ---------- profile avatar ---------- */
 .dl-profile { position: relative; }
