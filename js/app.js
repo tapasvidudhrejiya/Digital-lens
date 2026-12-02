@@ -890,21 +890,14 @@
   // ---------- auth ----------
   function updateAuthUI() {
     const u = TSD.auth.user();
-    const gate = $('#loginGate');
-    const profile = $('#dlProfile');
-    if (u) {
-      gate.hidden = true;
-      profile.hidden = false;
-      const img = $('#avatarImg');
-      img.src = u.picture || '';
-      img.alt = u.name || u.email;
-      $('#profileName').textContent = u.name || '';
-      $('#profileEmail').textContent = u.email || '';
-    } else {
-      gate.hidden = false;
-      profile.hidden = true;
-      TSD.auth.renderButton($('#googleSignInBtn'));
-    }
+    $('#loginGate').hidden = !!u;
+    $('#dlProfile').hidden = !u;
+    if (!u) return;
+    const letter = (u.email.match(/[a-z0-9]/i) || ['?'])[0].toUpperCase();
+    $('#avatarImg').src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#1467f5"/><text x="16" y="21" font-size="15" font-family="Arial" text-anchor="middle" fill="#fff">' + letter + '</text></svg>');
+    $('#avatarImg').alt = u.email;
+    $('#profileName').textContent = '';
+    $('#profileEmail').textContent = u.email;
   }
   TSD.auth.onChange(updateAuthUI);
   $('#avatarBtn').addEventListener('click', () => {
@@ -913,12 +906,13 @@
   });
   document.addEventListener('click', (e) => { if (!e.target.closest('#dlProfile')) $('#profileMenu').hidden = true; });
   $('#signOutBtn').addEventListener('click', () => { TSD.auth.signOut(); updateAuthUI(); });
-  function initAuth() {
-    TSD.auth.initGoogleSignIn();
-    updateAuthUI();
-    if (!TSD.auth.user()) TSD.auth.prompt();
-  }
-  window.addEventListener('load', initAuth);
+  $('#emailGateForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const ok = TSD.auth.submit($('#gateEmail').value);
+    $('#gateError').hidden = ok;
+    if (!ok) $('#gateEmail').focus();
+  });
+  window.addEventListener('load', updateAuthUI);
 
   // ---------- start ----------
   render();
