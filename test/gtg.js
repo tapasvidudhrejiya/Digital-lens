@@ -65,6 +65,7 @@ const healthyRoutes = (path) => ({ [`${path}/healthy`]: 'ok', [`${path}/?validat
     'gtag.example.com': { html: '<html><head><script async src="/abjfo/"></script></head></html>', routes: { '/abjfo/healthy': 'ok', '/abjfo/?validate_geo=healthy': 'ok', '/abjfo/': '/* gtag */ window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config","G-AAAA1111");' + ' '.repeat(900) } },
     // two containers cannot share one path
     'shared.example.com': { html: `<html><head>${gwSnippet('/metrics', 'GTM-TEST123')}${gwSnippet('/metrics', 'GTM-OTHER001')}</head></html>`, routes: { ...healthyRoutes('/metrics'), '/metrics/?id=GTM-OTHER001': container } },
+    'wall.example.com': { html: '<html><body><script type="text/javascript" src="/aes.js"></script><script>function toNumbers(d){}</script><noscript>This site requires Javascript to work, please enable Javascript in your browser</noscript></body></html>' },
     'blocked.example.com': { html: '<html><body>Just a moment...</body></html>', status: 403 },
     'redirect.example.com': { html: `<html><head>${gwSnippet('/metrics', 'GTM-TEST123')}</head></html>`, finalUrl: 'https://www.redirect.example.com/', routes: {} },
   };
@@ -124,6 +125,10 @@ const healthyRoutes = (path) => ({ [`${path}/healthy`]: 'ok', [`${path}/?validat
   assert.strictEqual(r.verdict, 'error');
   assert.ok(codes(r).includes('fetch'));
 
+  r = await run('wall.example.com');
+  assert.strictEqual(r.verdict, 'error', 'a JS challenge page is not "not set up"');
+  assert.ok(codes(r).includes('challenge'));
+
   r = await run('redirect.example.com');
   assert.strictEqual(r.verdict, 'healthy', 'checks run on the redirected host');
   assert.strictEqual(r.origin, 'https://www.redirect.example.com');
@@ -138,7 +143,7 @@ const healthyRoutes = (path) => ({ [`${path}/healthy`]: 'ok', [`${path}/?validat
   assert.strictEqual(all.length, Object.keys(sites).length + 1);
   assert.strictEqual(progress.length, all.length);
   assert.strictEqual(progress[progress.length - 1][0], all.length);
-  assert.deepStrictEqual(all.map((x) => x.verdict), ['healthy', 'fixes', 'fixes', 'broken', 'unused', 'none', 'healthy', 'fixes', 'error', 'healthy', 'healthy', 'error'], 'results keep the input order');
+  assert.deepStrictEqual(all.map((x) => x.verdict), ['healthy', 'fixes', 'fixes', 'broken', 'unused', 'none', 'healthy', 'fixes', 'error', 'error', 'healthy', 'healthy', 'error'], 'results keep the input order');
 
   // ---------- export ----------
   const book = G.workbook(all);
